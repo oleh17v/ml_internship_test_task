@@ -8,22 +8,19 @@ Training footage comes from Pexels [A/8968356](https://www.pexels.com/video/8968
 
 Frames were extracted at requested intervals of **0.9 s for training** and **0.8 s for validation**, rounded to integer frame steps and saved at original resolution as JPEGs (quality 95). This produced **85 train and 22 validation images**; the reviewed export used in the experiments contains **78 train and 20 validation images**.
 
-I sampled spaced frames to reduce near-duplicates of the same vehicles and backgrounds. Denser sampling can add examples, but not equivalent scene diversity. **Whole-video separation** prevents neighboring frames from leaking between train and validation.
+The clips contain highly correlated frames, and in near-static views most changes come from vehicle motion. I used spaced frames to capture changes in vehicle positions while reducing near-duplicates and repeated views of the same backgrounds. Denser sampling could add useful examples, but would not provide equivalent scene diversity. **Whole-video separation** keeps neighboring frames within one split and prevents them from leaking between train and validation.
 
 The main eval clip from the task PDF, [32179597](https://www.pexels.com/video/32179597/), follows a car from an almost fixed altitude with a downward-looking camera, so it provides no far-range vehicles. An additional highway clip, [33679220](https://www.pexels.com/video/aerial-view-of-remote-american-highway-stretch-33679220/), was selected for distant vehicles and estimated **200-400 m** coverage under the assumptions below. Evaluation uses **26 reviewed frames from the main clip and 20 from the additional clip**.
 
 ## Labelling
 
-COCO-pretrained **YOLO11m** missed many small, distant vehicles. **YOLO26m** handled these examples better, although I still removed false labels on buildings, wheels and other objects.
+I first tried COCO-pretrained **YOLO11m**, but it missed many vehicles, particularly small, distant ones. **YOLO26m** handled these examples better and reduced manual work, although it sometimes labeled buildings, wheels and other non-vehicle objects, which I removed.
 
-I often added roughly **10-15 boxes per image in A**, **4-8 in other training clips**, and **up to 10 on difficult far-eval frames**, especially in shadow. These are recollections; [correction estimates](results/annotation_correction_estimates.json) provide a separate initial-vs-reviewed comparison. I removed motorcycle labels because they appeared only in D; this untested simplification limits `vehicle` coverage.
+Manual corrections were still necessary: I often added roughly **10-15 boxes per image in A** and **4-8 in the other training clips**. These are approximate recollections, not a recorded edit total; an initial-vs-reviewed comparison is in [correction estimates](results/annotation_correction_estimates.json). Motorcycles appeared only in D, so I removed their labels out of concern about this imbalance; this was an untested simplification and limits the coverage of the `vehicle` class.
 
-Initial proposals on identical frames: **A at 0 s** and **D at 12.61 s**; both labelers use input 1280 and confidence 0.2.
+Eval proposals were also reviewed manually. On the additional clip, the model still missed distant vehicles, especially in shadow; difficult frames needed **up to about 10 added boxes**.
 
-| YOLO11m | YOLO26m |
-|---|---|
-| <img src="results/annotation_examples/train_a_yolo11m.jpg" width="360" alt="YOLO11m proposals on train A at 0 seconds"> | <img src="results/annotation_examples/train_a_yolo26m.jpg" width="360" alt="YOLO26m proposals on the same train A frame"> |
-| <img src="results/annotation_examples/train_d_yolo11m.jpg" width="360" alt="YOLO11m proposals on train D at 12.61 seconds"> | <img src="results/annotation_examples/train_d_yolo26m.jpg" width="360" alt="YOLO26m proposals on the same train D frame"> |
+Both labelers used input size 1280 and confidence 0.2.
 
 Reviewed datasets: [Roboflow train/validation v1](https://app.roboflow.com/kalumbia-pictures-present/vehicle-aerial-detection-e3pmt/1) and [eval v2](https://app.roboflow.com/kalumbia-pictures-present/vehicle-aerial-detection-eval/2). Export training data as YOLOv11 ZIP without extra preprocessing or augmentation. Workspace access may be required. Large datasets are excluded from Git; eval annotations are in `data/eval/`.
 
@@ -84,7 +81,7 @@ Examples below show GT on the left (green) and predictions on the right (orange)
 
 ## Run
 
-Use Python 3.11. From the project root on Windows:
+Python 3.11, Windows, project root:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -92,21 +89,21 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Place the reviewed ZIP in the project root and videos in `data/videos/`, preserving filenames from `configs/eval.yaml` (Pexels page IDs differ from asset filenames). End-to-end starts **after manual review**, then imports, trains, validates, predicts video and evaluates:
+Put the reviewed ZIP in the root and MP4s in `data/videos/`, using filenames from `configs/eval.yaml` (page IDs differ from asset filenames). After manual review, end-to-end imports, trains, validates, predicts video and evaluates:
 
 ```powershell
 python -m src.end_to_end_pipeline --archive vehicle-aerial-detection.v1i.yolov11.zip --name demo_01 --run
 ```
 
-This runs a one-epoch demo; omit `--run` for preflight, or add `--epochs 100` for full training. Existing outputs are not overwritten. The [local demo check](results/training/pipeline_check.json) passed using the existing dataset; demo outputs do not replace the final model.
+One-epoch demo; omit `--run` for preflight, add `--epochs 100` for full training. Existing outputs are protected. [Local demo check](results/training/pipeline_check.json) passed with the existing dataset; demo weights do not replace the final model.
 
-To evaluate the included [checkpoint](runs/trial_02_aug/weights/best.pt) and [required metadata](runs/trial_02_aug/run_info.json) without retraining:
+Evaluate the included [checkpoint](runs/trial_02_aug/weights/best.pt) and [metadata](runs/trial_02_aug/run_info.json) without retraining:
 
 ```powershell
 python -m src.model.evaluate --weights runs/trial_02_aug/weights/best.pt --output-dir runs/reproduced_eval --save-visuals
 ```
 
-Full experiment records: [results/training](results/training/).
+[Full experiment records](results/training/).
 
 ## Why the results look like this
 
