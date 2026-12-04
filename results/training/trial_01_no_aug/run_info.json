@@ -1,0 +1,48 @@
+{
+  "parameters": 434183,
+  "dataset": {
+    "sha256": "e5d3ddf41dfde91d096725c507a3ad586736237e241dade520d3dcbd74fdf562",
+    "counts": {
+      "train": {
+        "images": 78,
+        "boxes": 1487
+      },
+      "val": {
+        "images": 20,
+        "boxes": 535
+      }
+    },
+    "source_splits": {
+      "8968356": "train",
+      "5382494": "train",
+      "3405804": "train",
+      "8457857": "val"
+    },
+    "source": "C:\\Users\\LEGION\\ZedCharmProjects\\ML_Internship_4th_law_test_task\\configs\\dataset.yaml"
+  },
+  "smoke_only": false,
+  "demo_only": false,
+  "initialization": "random; width 0.075, depth 0.50",
+  "selection": "best internal val mAP50-95, standard Ultralytics fitness",
+  "prediction_confidence": 0.1,
+  "imgsz": 1280,
+  "nominal_batch_size": 2,
+  "augmentation": {
+    "hsv_h": 0.0,
+    "hsv_s": 0.0,
+    "hsv_v": 0.0,
+    "degrees": 0.0,
+    "translate": 0.0,
+    "scale": 0.0,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "fliplr": 0.0,
+    "flipud": 0.0,
+    "mosaic": 0.0,
+    "mixup": 0.0,
+    "cutmix": 0.0,
+    "copy_paste": 0.0,
+    "bgr": 0.0
+  },
+  "confidence_source": "fixed from previous internal validation; never held-out eval"
+}

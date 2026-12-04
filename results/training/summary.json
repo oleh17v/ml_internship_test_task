@@ -1,0 +1,100 @@
+{
+  "scope": "internal validation on common clip C; metrics are fractions",
+  "selected_candidate": "trial_02_aug",
+  "held_out_eval_used_for_selection": false,
+  "trials": [
+    {
+      "name": "trial_01_no_aug",
+      "parameters": 434183,
+      "completed_epochs": 31,
+      "best_epoch": 11,
+      "elapsed_s": 336.875,
+      "data_counts": {
+        "train": {
+          "images": 78,
+          "boxes": 1487
+        },
+        "val": {
+          "images": 20,
+          "boxes": 535
+        }
+      },
+      "source_splits": {
+        "8968356": "train",
+        "5382494": "train",
+        "3405804": "train",
+        "8457857": "val"
+      },
+      "checkpoint_selection": "best internal val mAP50-95, standard Ultralytics fitness",
+      "common_C_metrics": {
+        "metrics/precision(B)": 0.06883365200764818,
+        "metrics/recall(B)": 0.13457943925233645,
+        "metrics/mAP50(B)": 0.014637070485441257,
+        "metrics/mAP50-95(B)": 0.003924766259652442,
+        "fitness": 0.003924766259652442
+      }
+    },
+    {
+      "name": "trial_02_aug",
+      "parameters": 434183,
+      "completed_epochs": 46,
+      "best_epoch": 26,
+      "elapsed_s": 533.438000000082,
+      "data_counts": {
+        "train": {
+          "images": 78,
+          "boxes": 1487
+        },
+        "val": {
+          "images": 20,
+          "boxes": 535
+        }
+      },
+      "source_splits": {
+        "8968356": "train",
+        "5382494": "train",
+        "3405804": "train",
+        "8457857": "val"
+      },
+      "checkpoint_selection": "best internal val mAP50-95, standard Ultralytics fitness",
+      "common_C_metrics": {
+        "metrics/precision(B)": 0.33637734291055693,
+        "metrics/recall(B)": 0.17196261682242991,
+        "metrics/mAP50(B)": 0.12094216522626126,
+        "metrics/mAP50-95(B)": 0.02862929924986864,
+        "fitness": 0.02862929924986864
+      }
+    },
+    {
+      "name": "trial_03_two_val",
+      "parameters": 434183,
+      "completed_epochs": 26,
+      "best_epoch": 6,
+      "elapsed_s": 297.4220000000205,
+      "data_counts": {
+        "train": {
+          "images": 58,
+          "boxes": 846
+        },
+        "val": {
+          "images": 40,
+          "boxes": 1176
+        }
+      },
+      "source_splits": {
+        "8968356": "val",
+        "5382494": "train",
+        "3405804": "train",
+        "8457857": "val"
+      },
+      "checkpoint_selection": "best internal val mAP50-95, standard Ultralytics fitness",
+      "common_C_metrics": {
+        "metrics/precision(B)": 0.10828025477707007,
+        "metrics/recall(B)": 0.03177570093457944,
+        "metrics/mAP50(B)": 0.004755080771235018,
+        "metrics/mAP50-95(B)": 0.0008488194019255178,
+        "fitness": 0.0008488194019255178
+      }
+    }
+  ]
+}

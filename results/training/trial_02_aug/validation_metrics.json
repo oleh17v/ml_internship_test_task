@@ -1,0 +1,18 @@
+{
+  "metrics": {
+    "metrics/precision(B)": 0.33637734291055693,
+    "metrics/recall(B)": 0.17196261682242991,
+    "metrics/mAP50(B)": 0.12094216522626126,
+    "metrics/mAP50-95(B)": 0.02862929924986864,
+    "fitness": 0.02862929924986864
+  },
+  "demo_only": false,
+  "checkpoint_sha256": "bb534c5b71b261031fe4bc95d713a4710c47f123383929e228d829991d08b235",
+  "dataset_sha256": "e5d3ddf41dfde91d096725c507a3ad586736237e241dade520d3dcbd74fdf562",
+  "split": "internal validation",
+  "imgsz": 1280,
+  "validation_videos": [
+    "8457857"
+  ],
+  "precision_recall": "native confidence-curve operating point"
+}

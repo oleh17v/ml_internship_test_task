@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "metrics/precision(B)": 0.10828025477707007,
+    "metrics/recall(B)": 0.03177570093457944,
+    "metrics/mAP50(B)": 0.004755080771235018,
+    "metrics/mAP50-95(B)": 0.0008488194019255178,
+    "fitness": 0.0008488194019255178
+  },
+  "checkpoint_sha256": "c0b46cd31240fa501a00d0485a9e7f88e64f88c1e2102b3b5b1b32579a2ad857",
+  "parameters": 434183,
+  "dataset_sha256": "e5d3ddf41dfde91d096725c507a3ad586736237e241dade520d3dcbd74fdf562",
+  "training_dataset_sha256": "c839f2a714199ebedd50c32bf6ecba243dea45f4450b6551766a14d291f08ec1",
+  "split": "common internal validation C",
+  "validation_videos": [
+    "8457857"
+  ],
+  "imgsz": 1280,
+  "precision_recall": "native confidence-curve operating point",
+  "selection_policy": "best epoch selected by combined A+C validation during training; common-C check is post-training",
+  "held_out_eval_used": false
+}

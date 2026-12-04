@@ -1,0 +1,37 @@
+# Native Ultralytics settings; full frames with moderate online augmentation.
+model: configs/yolo11_vehicle_small.yaml
+data: configs/dataset.yaml
+name: yolo11_augmented_v2
+imgsz: 1280
+batch: 2
+nbs: 2  # Update every batch; 77 train images are too few for accumulation to 64.
+epochs: 100
+patience: 20
+optimizer: AdamW
+lr0: 0.001
+lrf: 0.1
+cos_lr: true
+weight_decay: 0.0005
+seed: 42
+deterministic: true
+workers: 0
+device: auto
+amp: false
+pretrained: false
+iou: 0.5
+max_det: 1000
+mosaic: 0.0
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+hsv_h: 0.01
+hsv_s: 0.2
+hsv_v: 0.2
+degrees: 10.0
+translate: 0.03
+scale: 0.1
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+augmentations: []

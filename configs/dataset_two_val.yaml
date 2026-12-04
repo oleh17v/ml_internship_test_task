@@ -1,0 +1,7 @@
+# Third experiment: reassign the same reviewed frames, without resampling.
+path: data/dataset_two_val
+train: images/train
+val: images/val
+nc: 1
+names: [vehicle]
+val_videos: ["8457857", "8968356"]  # C + A; B and D remain in training.

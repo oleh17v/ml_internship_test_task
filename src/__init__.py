@@ -1,0 +1,1 @@
+"""Aerial vehicle detection pipeline."""

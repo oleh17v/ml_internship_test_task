@@ -1,0 +1,40 @@
+{
+  "selected_before_eval": "trial_02_aug",
+  "selection_basis": "higher common-C validation mAP50-95; never held-out eval",
+  "candidates": [
+    {
+      "name": "trial_02_aug",
+      "weights": "runs\\trial_02_aug\\weights\\best.pt",
+      "sha256": "bb534c5b71b261031fe4bc95d713a4710c47f123383929e228d829991d08b235",
+      "common_C_metrics": {
+        "metrics/precision(B)": 0.33637734291055693,
+        "metrics/recall(B)": 0.17196261682242991,
+        "metrics/mAP50(B)": 0.12094216522626126,
+        "metrics/mAP50-95(B)": 0.02862929924986864,
+        "fitness": 0.02862929924986864
+      }
+    },
+    {
+      "name": "trial_03_two_val",
+      "weights": "runs\\trial_03_two_val\\weights\\best.pt",
+      "sha256": "c0b46cd31240fa501a00d0485a9e7f88e64f88c1e2102b3b5b1b32579a2ad857",
+      "common_C_metrics": {
+        "metrics/precision(B)": 0.10828025477707007,
+        "metrics/recall(B)": 0.03177570093457944,
+        "metrics/mAP50(B)": 0.004755080771235018,
+        "metrics/mAP50-95(B)": 0.0008488194019255178,
+        "fitness": 0.0008488194019255178
+      }
+    }
+  ],
+  "confidence": 0.1,
+  "imgsz": 1280,
+  "matching_iou": 0.5,
+  "nms_iou": 0.5,
+  "geometry": "HFOV 60 degrees assumed for both; L=4.5m; longer bbox side; slant-range proxy",
+  "false_alarms": "FP * 60 / N_reviewed_frames, nominal 1Hz inspection as task formula",
+  "ttfd": "first correct vehicle in each clip/band after first reviewed GT presence; no object tracking",
+  "scope": "46 reviewed frames only, not every frame of full source videos",
+  "eval_archive_sha256": "bf2bd899b2c380535bd92e6e13be382fc161ad51643c50b83428a7cf6fede6a0",
+  "config_sha256": "bbe55d47fe513efe72ca5bb9e4edacc2d19d1859394c448d56b63d7a2a9edccf"
+}

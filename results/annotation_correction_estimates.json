@@ -1,0 +1,21 @@
+{
+  "train": {
+    "frames": 78,
+    "initial_boxes": 1202,
+    "reviewed_boxes": 1487,
+    "added_estimate": 629,
+    "removed_estimate": 344,
+    "adjusted_estimate": 1,
+    "unchanged_within_2px": 857
+  },
+  "val": {
+    "frames": 20,
+    "initial_boxes": 489,
+    "reviewed_boxes": 535,
+    "added_estimate": 60,
+    "removed_estimate": 14,
+    "adjusted_estimate": 0,
+    "unchanged_within_2px": 475
+  },
+  "method": "Approximate one-to-one IoU>=0.5 matching on the same retained frames; adjusted if any edge moves >2 original pixels. Large edits may appear as remove+add. Not a manual action log; nine omitted frames are excluded."
+}

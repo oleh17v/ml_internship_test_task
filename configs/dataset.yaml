@@ -1,0 +1,6 @@
+# Paths are relative to the project root. No held-out eval split here.
+path: data/dataset_v1
+train: images/train
+val: images/val
+nc: 1
+names: [vehicle]

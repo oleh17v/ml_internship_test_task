@@ -1,0 +1,13 @@
+# All relative paths are resolved from the project root.
+model: yolo26m.pt  # One COCO-pretrained detector; change this path to replace its weights.
+images_dir: data/dataset/images
+output_dir: data/initial_labels
+splits: [train, val]  # Held-out proposals are a separate invocation: --splits test.
+source_classes: [bicycle, car, motorcycle, bus, truck]
+imgsz: 1280
+confidence: 0.2
+iou: 0.5
+max_det: 1000
+device: auto  # CUDA device 0 if available, otherwise CPU.
+# FP32 on GPU and CPU; no precision tuning in this baseline.
+save_previews: true

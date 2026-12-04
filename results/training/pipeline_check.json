@@ -1,0 +1,12 @@
+{
+  "exit_code": 0,
+  "mode": "one-epoch execution demonstration",
+  "dataset_import": "skipped: existing reviewed dataset validated",
+  "training": true,
+  "internal_validation": true,
+  "prediction_video_frames": 918,
+  "reviewed_eval_frames": 46,
+  "eval_bands_complete": true,
+  "demo_only": true,
+  "selected_checkpoint_unchanged": true
+}
