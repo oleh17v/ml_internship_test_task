@@ -26,7 +26,4 @@ __pycache__/
 !/runs/trial_02_aug/weights/best.pt
 /weights/
 
-# Keep the README draft local until it is ready to publish.
-/README.md
-
-# src/, configs/, tests/, results/ and requirements.txt are included.
+# src/, configs/, tests/, results/, README.md and requirements.txt are included.
