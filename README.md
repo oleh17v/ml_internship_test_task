@@ -1,34 +1,45 @@
-# ml_internship_test_task
+# ML Engineer — CV test task
 
 A small vehicle detector built from four drone clips: frame extraction, model-assisted annotation, manual correction, training and held-out evaluation. The delivered architecture has **434,183 parameters**. The final result is weak; the experiments and limitations are reported below.
 
 ## Data
 
-Training sources: Pexels [A/8968356](https://www.pexels.com/video/8968356/), [B/5382494](https://www.pexels.com/video/5382494/), [C/8457857](https://www.pexels.com/video/8457857/) and [D/3405804](https://www.pexels.com/video/3405804/). A/B/D form train (**78 images / 1,487 boxes**), C is internal validation (**20 / 535**). Splits follow videos, not random neighboring frames. No ready-made aerial dataset was used.
+Training footage comes from Pexels [A/8968356](https://www.pexels.com/video/8968356/), [B/5382494](https://www.pexels.com/video/5382494/), [C/8457857](https://www.pexels.com/video/8457857/) and [D/3405804](https://www.pexels.com/video/3405804/). A/B/D are used for training and C for internal validation; neighboring frames from one video are kept in the same split. No ready-made aerial dataset was used.
 
-Main eval: [13722965](https://www.pexels.com/video/13722965/) (**26 reviewed frames / 63 boxes**). Additional eval: [14307693](https://www.pexels.com/video/14307693/) (**20 / 313**), added for estimated far-band coverage. The task specified eval 32179597: **TODO: explain the actual reason for replacement.**
+Frames were extracted at requested intervals of **0.9 s for training** and **0.8 s for validation**, rounded to integer frame steps and saved at original resolution as JPEGs (quality 95). This produced **85 train and 22 validation images**; the reviewed export used in the experiments contains **78 train and 20 validation images**.
 
-Frame extraction preserves original dimensions (JPEG quality 95), at requested intervals of 0.9 s for train and 0.8 s for validation. The reviewed export retains 98 of 107 extracted images; why nine were omitted has not been established.
+The clips contain highly correlated frames, and in near-static views most changes come from vehicle motion. I used spaced frames to capture changes in vehicle positions while reducing near-duplicates and repeated views of the same backgrounds. Denser sampling could add useful examples, but would not provide equivalent scene diversity. **Whole-video separation** keeps neighboring frames within one split and prevents them from leaking between train and validation.
 
-Reviewed Roboflow versions: [train/validation v1](https://app.roboflow.com/kalumbia-pictures-present/vehicle-aerial-detection-e3pmt/1) and [eval v2](https://app.roboflow.com/kalumbia-pictures-present/vehicle-aerial-detection-eval/2). Export train/validation as YOLOv11 ZIP without new preprocessing or augmentation. These workspace links may require Roboflow access; provide a downloadable export if the reviewer cannot access them. Large datasets are excluded from Git; small reviewed eval annotations remain in `data/eval/`.
+The main eval clip from the task PDF, [32179597](https://www.pexels.com/video/32179597/), follows a car from an almost fixed altitude with a downward-looking camera, so it provides no far-range vehicles. An additional highway clip, [33679220](https://www.pexels.com/video/aerial-view-of-remote-american-highway-stretch-33679220/), was selected for distant vehicles and estimated **200-400 m** coverage under the assumptions below. Evaluation uses **26 reviewed frames from the main clip and 20 from the additional clip**.
 
-## Annotation examples
+## Labelling
 
-TODO: Add my comparison of the annotation models and describe the manual review.
+I first tried COCO-pretrained **YOLO11m**, but it missed many vehicles, particularly small, distant ones. **YOLO26m** handled these examples better and reduced manual work, although it sometimes labeled buildings, wheels and other non-vehicle objects, which I removed.
 
-| YOLO11m on the same frame | YOLO26m on the same frame |
+Manual corrections were still necessary: I often added roughly **10-15 boxes per image in A** and **4-8 in the other training clips**. These are approximate recollections, not a recorded edit total; an initial-vs-reviewed comparison is in [correction estimates](results/annotation_correction_estimates.json). Motorcycles appeared only in D, so I removed their labels out of concern about this imbalance; this was an untested simplification and limits the coverage of the `vehicle` class.
+
+Eval proposals were also reviewed manually. On the additional clip, the model still missed distant vehicles, especially in shadow; difficult frames needed **up to about 10 added boxes**.
+
+The two examples below show initial model proposals on the same frames: **A at 0 s** and **D at 12.61 s**, respectively. Both labelers used input size 1280 and confidence 0.2.
+
+| YOLO11m | YOLO26m |
 |---|---|
-| TODO: insert YOLO11m example image | TODO: insert YOLO26m example image |
+| <img src="results/annotation_examples/train_a_yolo11m.jpg" width="360" alt="YOLO11m proposals on train A at 0 seconds"> | <img src="results/annotation_examples/train_a_yolo26m.jpg" width="360" alt="YOLO26m proposals on the same train A frame"> |
+| <img src="results/annotation_examples/train_d_yolo11m.jpg" width="360" alt="YOLO11m proposals on train D at 12.61 seconds"> | <img src="results/annotation_examples/train_d_yolo26m.jpg" width="360" alt="YOLO26m proposals on the same train D frame"> |
 
-<!-- Replace the TODO cells with Markdown images, for example: ![YOLO11m](path/to/image.jpg). -->
+Reviewed datasets: [Roboflow train/validation v1](https://app.roboflow.com/kalumbia-pictures-present/vehicle-aerial-detection-e3pmt/1) and [Roboflow eval v2](https://app.roboflow.com/kalumbia-pictures-present/vehicle-aerial-detection-eval/2). Export train/validation as YOLOv11 ZIP without additional preprocessing or augmentation. These workspace links may require access; a downloadable export can be shared if needed. Large datasets are excluded from Git; reviewed eval annotations remain in `data/eval/`.
 
 ## Detector and experiments
 
-The detector retains the YOLO11n topology, with width reduced from **0.25 to 0.075**, depth 0.50 and one output class. This is architecture scaling with **random initialization**, not pruning pretrained weights. There is no quantization. The full unfused model has 434,183 parameters, below the strict 500,000 limit; this limit does not apply to the annotation model.
+The detector uses YOLO11n topology with width reduced **0.25 -> 0.075**, depth 0.50 and one `vehicle` class: **434,183 parameters**. It uses random initialization, with no pretrained-weight pruning or quantization; the annotation models are outside the detector size limit.
 
-Full frames are letterboxed for input size **1280**. Training uses GTX 1660 Ti, FP32, batch/nbs 2, AdamW, initial LR 0.001, cosine schedule, seed 42, up to 100 epochs and early-stopping patience 20. The best checkpoint is selected by internal validation mAP@0.5:0.95.
+I compared three training setups using the same reviewed labels:
 
-Augmentation: horizontal flip p=0.5, rotation +/-10 degrees, HSV gains 0.01/0.2/0.2, translation 0.03 and scale gain 0.1. Vertical flip, mosaic and mixup are disabled. Transformations are generated in memory; validation and eval are not augmented.
+1. **Baseline:** original full-frame images without random augmentation; A/B/D for training, C for validation.
+2. **Augmented dataset:** the same split with horizontal flip (p=0.5), rotation (+/-10 degrees), HSV gains (0.01/0.2/0.2), translation (0.03) and scale gain (0.1). Transformations are generated during training; no additional image files are saved.
+3. **Additional validation clip:** move A into validation alongside C, then train on B/D with the same augmentation as trial 2; reuse existing frames and labels.
+
+All runs use full frames letterboxed to **1280**, GTX 1660 Ti, FP32, batch/nbs 2, AdamW, LR 0.001 with cosine decay, seed 42, up to 100 epochs and patience 20. Best checkpoints use internal validation mAP@0.5:0.95. Validation and eval are never augmented; vertical flip, mosaic and mixup are disabled.
 
 | Trial | Train / validation sources | Epochs / best | Common-C mAP@0.5 | Common-C mAP@0.5:0.95 |
 |---|---|---:|---:|---:|
@@ -36,9 +47,9 @@ Augmentation: horizontal flip p=0.5, rotation +/-10 degrees, HSV gains 0.01/0.2/
 | **2: augmentation** | **A/B/D / C** | **46 / 26** | **12.09%** | **2.86%** |
 | 3: two validation clips | B/D / A/C | 26 / 6 | 0.48% | 0.08% |
 
-Trial 3 reuses the labels: B/D train has 58 images / 846 boxes, A/C validation 40 / 1,176. Its checkpoint was selected on A+C, then checked on common C. Training volume and checkpoint selection both change, so this does not isolate a single factor.
+Trial 3 reuses the labels: 58 B/D train images and 40 A/C validation images, with checkpoint selection on A+C and a separate common-C check; both training volume and selection data change.
 
-**Trial 2 was selected before final eval using internal validation.** Prediction confidence is fixed at 0.1 from prior internal validation. The final eval was not used to retune the checkpoint, confidence or training duration. Selection and checkpoint hashes are recorded in [the evaluation protocol](results/eval_protocol.json).
+**Trial 2 and confidence 0.1 were selected using internal validation before final eval**, with no subsequent eval-based retuning. See the [selection protocol and checkpoint hashes](results/eval_protocol.json).
 
 ## Held-out evaluation
 
@@ -46,7 +57,7 @@ Evaluation uses only the **46 reviewed frames**, matched to original video frame
 
 Distance uses original-pixel box sizes, **assumed car length 4.5 m and horizontal FOV 60 degrees**: `f_px = width/(2*tan(HFOV/2))`, depth `= f_px*4.5/longer_bbox_side`, with a box-center offset correction for slant range. Camera calibration/crop/zoom are unknown; square pixels, centered principal point and negligible distortion/foreshortening are assumed. Pose and vehicle size add uncertainty.
 
-Bands are assigned per box, not per video: **109 GT boxes at 0-200 m, 100 at 200-400 m, 167 beyond 400 m**. Out-of-band GT participates in matching before exclusion. These are approximate distances: HFOV 45/75 degrees gives 45/144 far-band GT boxes.
+Each box receives its own band: **109 GT at 0-200 m, 100 at 200-400 m; 167 beyond 400 m are excluded after matching**. Band assignments depend on the geometry assumptions.
 
 | Metric: selected trial 2 | 0-200 m | 200-400 m |
 |---|---:|---:|
@@ -62,15 +73,20 @@ False alarms follow the PDF: `FP*60/N_evaluated_frames`, N=46 per band. This is 
 
 TTFD is the median delay from first reviewed GT presence to first correct vehicle detection per clip/band, not per-object tracking. Selected-model detections cover 2/2 near and 1/1 far clip/band pairs. Sampling limits timing accuracy; never-detected pairs are reported separately in JSON.
 
-Trial 3 found 1/109 near and 0/100 far GT boxes; see [comparison](results/eval_comparison.json). Bonus held-out mAP was not computed; validation AP is not eval AP.
+Trial 3 found 1/109 near and 0/100 far GT; see [comparison](results/eval_comparison.json). Bonus eval mAP was not computed; the AP values above are validation-only.
 
 Artifacts: [CSV](results/eval_metrics.csv), [full report](results/eval_metrics.json), [six examples](results/eval_samples/), [near video](results/eval_near_sampled.avi), [additional-clip video](results/eval_far_sampled.avi). GT is green/left, predictions orange/right. Examples are first/middle/last evaluated frames per clip. Videos show reviewed samples at 5 FPS with source timestamps, not continuous real-time inference.
 
-> TODO: Insert a representative eval image with ground truth and predictions, and add my caption.
+The middle reviewed frame from each eval clip is shown below; each image contains GT on the left (green) and predictions on the right (orange).
+
+| Main clip, t = 17.000 s | Additional clip, t = 4.667 s |
+|---|---|
+| <img src="results/eval_samples/eval_near_middle.jpg" width="360" alt="Main eval frame: ground truth on the left and predictions on the right"> | <img src="results/eval_samples/eval_far_middle.jpg" width="360" alt="Additional eval frame: ground truth on the left and predictions on the right"> |
+| Fragmented boxes on cars and false detections on roadside structures. | Most vehicles, including the distant ones, have no corresponding prediction. |
 
 ## Run
 
-Python 3.11; dependencies pin PyTorch CUDA 12.6 and Ultralytics. Commands below run from the project root on Windows. Download source MP4s to `data/videos/`, retaining their ID-prefixed filenames.
+Use Python 3.11; the requirements pin CUDA 12.6 PyTorch wheels. Run from the project root on Windows:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -79,7 +95,7 @@ py -3.11 -m venv .venv
 python -m src.utils.check_environment
 ```
 
-To reproduce the selected training trial, download the exact reviewed ZIP named below to the project root. Import into a fresh `data/dataset_v1`; existing data and run outputs are not overwritten.
+Place the MP4s in `data/videos/`, preserving the filenames expected by `configs/eval.yaml`, and the reviewed training ZIP in the project root. Pexels page IDs differ from the downloaded asset filenames. Import into a fresh dataset directory; existing outputs are not overwritten.
 
 ```powershell
 python -m src.prepare_dataset --archive vehicle-aerial-detection.v1i.yolov11.zip
@@ -87,44 +103,17 @@ python -m src.model.train --name reproduced_training
 python -m src.model.validate --weights runs/reproduced_training/weights/best.pt --name reproduced_validation
 ```
 
-The selected checkpoint and its required metadata are included at:
-
-```text
-runs/trial_02_aug/run_info.json
-runs/trial_02_aug/weights/best.pt
-```
-
-The scripts read the run metadata two directories above the checkpoint. The selected checkpoint SHA256 is `bb534c5b71b261031fe4bc95d713a4710c47f123383929e228d829991d08b235`.
-
-Retraining uses a separate run name so the included selected checkpoint stays unchanged. Experiment records are in [results/training](results/training/), including a [summary](results/training/summary.json); other local runs are excluded from Git.
+The selected [checkpoint](runs/trial_02_aug/weights/best.pt) and its required [run metadata](runs/trial_02_aug/run_info.json) are included. Experiment records are in [results/training](results/training/).
 
 ```powershell
 python -m src.model.evaluate --check
 python -m src.model.evaluate --weights runs/trial_02_aug/weights/best.pt --output-dir runs/reproduced_eval --save-visuals
 ```
 
-The end-to-end entry point starts **after human review**: reviewed ZIP + eval GT + videos -> import, train, validate, predict main video, evaluate both clips. Default mode checks prerequisites and prints commands:
+End-to-end starts after manual review: reviewed ZIP + eval GT + videos -> import, train, validate, predict video, evaluate. The default command only checks prerequisites; add `--run` for a one-epoch demo or `--epochs 100 --run` for full training.
 
 ```powershell
 python -m src.end_to_end_pipeline --archive vehicle-aerial-detection.v1i.yolov11.zip --name demo_01
 ```
 
-Add `--run` for a one-epoch execution demo, or `--epochs 100 --run` for full training. A demo does not establish model quality.
-
-Verified locally with `--name end_to_end_check_01 --run`: exit code 0, one training epoch, internal validation, a readable 918-frame prediction video and both-band evaluation on 46 reviewed frames. The existing reviewed dataset was validated and reused, so ZIP import was skipped in this check. Outputs are marked `demo_only`; the selected final weights and reported results are unchanged.
-
-## Results discussion
-
-TODO: Add my explanation of the results and observations from the experiments.
-
-## Completed work
-
-TODO: Summarize what I implemented and checked.
-
-## Deferred work and possible improvements
-
-TODO: Describe what I did not implement and what I would try next.
-
-## AI assistance
-
-AI assistance was used for coding, debugging, experiment setup and analysis.
+The [local one-epoch check](results/training/pipeline_check.json) completed successfully, including video prediction and both-band eval; it reused the existing dataset and marked outputs `demo_only`, leaving the final model unchanged.
